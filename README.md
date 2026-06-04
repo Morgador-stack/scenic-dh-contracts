@@ -23,17 +23,19 @@
 
 ## 三条铁律
 
-1. **所有成功响应必须包 `ResponseEnvelope`**：`{ success, data, traceId, timestamp }`
+1. **所有成功响应必须包 `ResponseEnvelope`**：`{ code, message, data, trace_id }`
 2. **所有错误必须使用统一错误码**：见 `errors.md`，不得自定义 HTTP 裸码
 3. **所有数据必须标记来源**：`source`（public_demo_package / manual_seed / mock / official）+ `freshnessLevel`（high / medium / low / static）
 
 ## 鉴权
 
-| 场景 | Header | 说明 |
-|------|--------|------|
-| 服务间调用 | `x-service-token` | 内部服务间使用 |
-| 运营管理 | `x-admin-token` | 管理端操作 |
-| 游客会话 | `x-session-token` | 创建 session 时下发 |
+所有服务统一使用 `Authorization: Bearer <token>` 头（health 端点除外）：
+
+| 场景 | Token | 说明 |
+|------|-------|------|
+| 服务间调用 | `Bearer svc-dev-token` | 内部服务间使用 |
+| 运营管理 | `Bearer adm-dev-token` | 管理端操作 |
+| 游客会话 | `Bearer sess-<session_id>` | 创建 session 时下发 |
 
 ## 事件命名
 

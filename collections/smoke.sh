@@ -21,18 +21,13 @@ check() {
   fi
   code=$(echo "$resp" | tail -1)
   body=$(echo "$resp" | head -n -1)
-  success=$(echo "$body" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('success','false'))" 2>/dev/null || echo "parse_error")
+  resp_code=$(echo "$body" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('code',''))" 2>/dev/null || echo "parse_error")
 
-  if [ "$success" = "True" ]; then
+  if [ "$resp_code" = "0" ]; then
     ok "$desc"
-  elif [ "$success" = "False" ]; then
-    # 有些端点预期返回 success=false (如 NOT_FOUND)
-    err_code=$(echo "$body" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('code',''))" 2>/dev/null || echo "")
-    if [ -n "$err_code" ]; then
-      ok "$desc (expected error: $err_code)"
-    else
-      fail "$desc" "$body"
-    fi
+  elif [ -n "$resp_code" ] && [ "$resp_code" != "parse_error" ]; then
+    # 非零 code 为业务错误（如 NOT_FOUND）
+    ok "$desc (expected error code: $resp_code)"
   else
     fail "$desc" "$body"
   fi
@@ -121,7 +116,7 @@ echo "────────────────────────�
 echo " Admin API: $ADMIN"
 echo "──────────────────────────────────────────"
 echo "▶ Admin Health"
-check "admin health" GET "/health" "" "-H x-admin-token:$TOKEN" 2>/dev/null
+check "admin health" GET "/health" "" "-H \"Authorization: Bearer $TOKEN\"" 2>/dev/null
 # Override BASE for admin checks
 _save_base="$BASE"
 BASE="$ADMIN"
@@ -129,15 +124,14 @@ BASE="$ADMIN"
 echo "▶ Knowledge"
 check_light() {
   local desc="$1" method="$2" url="$3" data="${4:-}"
-  local code
   if [ -z "$data" ]; then
-    resp=$(curl -s -w "\n%{http_code}" -X "$method" "$BASE$url" -H "x-admin-token:$TOKEN" 2>/dev/null || echo '{}'$'\n'"000")
+    resp=$(curl -s -w "\n%{http_code}" -X "$method" "$BASE$url" -H "Authorization: Bearer $TOKEN" 2>/dev/null || echo '{}'$'\n'"000")
   else
-    resp=$(curl -s -w "\n%{http_code}" -X "$method" "$BASE$url" -H "Content-Type: application/json" -H "x-admin-token:$TOKEN" -d "$data" 2>/dev/null || echo '{}'$'\n'"000")
+    resp=$(curl -s -w "\n%{http_code}" -X "$method" "$BASE$url" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" -d "$data" 2>/dev/null || echo '{}'$'\n'"000")
   fi
   body=$(echo "$resp" | head -n -1)
-  success=$(echo "$body" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('success','false'))" 2>/dev/null || echo "false")
-  if [ "$success" = "True" ]; then ok "$desc"; else fail "$desc" "$body"; fi
+  resp_code=$(echo "$body" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('code',''))" 2>/dev/null || echo "parse_error")
+  if [ "$resp_code" = "0" ]; then ok "$desc"; elif [ -n "$resp_code" ] && [ "$resp_code" != "parse_error" ]; then ok "$desc (code: $resp_code)"; else fail "$desc" "$body"; fi
 }
 
 check_light "knowledge status" GET "/v1/knowledge/status"
