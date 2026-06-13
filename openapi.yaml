@@ -1821,3 +1821,105 @@ paths:
       responses:
         '200':
           description: OK
+
+  # ===== Round 1-2: P0 新增端点 =====
+
+  /map/pois:
+    get:
+      tags: [Map]
+      summary: 获取POI点位列表
+
+  /map/layers:
+    get:
+      tags: [Map]
+      summary: 获取地图图层
+
+  /qrcode/resolve:
+    post:
+      tags: [QR Code]
+      summary: 解析二维码
+
+  /tickets/verify:
+    post:
+      tags: [Tickets]
+      summary: 核验票码入园
+
+  /tickets/orders:
+    get:
+      tags: [Tickets]
+      summary: 查询订单状态
+
+  /queue/tickets:
+    post:
+      tags: [Queues]
+      summary: 线上排队取号
+
+  /reservations:
+    post:
+      tags: [Reservations]
+      summary: 预约演出/点位
+
+  /emergency/requests:
+    post:
+      tags: [Emergency]
+      summary: 提交应急求助
+
+  /work-orders:
+    get:
+      tags: [Work Orders]
+      summary: 查询工单
+    post:
+      tags: [Work Orders]
+      summary: 提交工单
+
+  /offline-packages/latest:
+    get:
+      tags: [Offline]
+      summary: 获取最新离线包
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 管理员登录
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: 当前用户信息
+
+  /admin/ops/snapshot:
+    get:
+      tags: [Ops]
+      summary: 运营首页快照
+
+  /content/spots:
+    get:
+      tags: [Content]
+      summary: 景点管理
+    post:
+      tags: [Content]
+      summary: 创建景点
+
+  /content/notices:
+    get:
+      tags: [Content]
+      summary: 公告管理
+    post:
+      tags: [Content]
+      summary: 创建公告
+
+  /content/events:
+    get:
+      tags: [Content]
+      summary: 活动管理
+    post:
+      tags: [Content]
+      summary: 创建活动
+
+  /admin/config:
+    get:
+      tags: [Config]
+      summary: 配置中心
+    patch:
+      tags: [Config]
+      summary: 更新配置
